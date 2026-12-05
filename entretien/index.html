@@ -37,7 +37,7 @@ button{cursor:pointer;border:0;background:none}
 .bar{height:6px;background:var(--soft);border-radius:9px;margin:10px 0 0;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--green);border-radius:9px;transition:width .4s}
 /* layout */
-.wrap{display:grid;grid-template-columns:230px minmax(0,1fr) 320px;gap:24px;max-width:1440px;margin:0 auto;padding:20px 20px 110px}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1100px!important;gap:24px;max-width:1440px;margin:0 auto;padding:20px 20px 110px}
 .plan{position:sticky;top:96px;align-self:start}
 .plan h5{font-size:11.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);margin:14px 10px 4px;font-weight:600}
 .plan a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;text-decoration:none;color:var(--ink);font-size:14.5px;border-left:3px solid transparent}
@@ -175,8 +175,32 @@ pre.sum{white-space:pre-wrap;font-family:inherit;font-size:13.5px;background:var
 .recopt .swt{display:flex;gap:10px;align-items:center;font-weight:600}
 .recopt input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
 .mbar{display:none}
+.sp{flex:1}
+.who{padding:6px 12px;border-radius:999px;background:var(--green-bg);color:var(--green);font-weight:600;font-size:14px}
+.who:empty{display:none}
+.livebox{display:flex;align-items:center;gap:8px}
+body.choosing .wrap{grid-template-columns:1fr;max-width:920px}
+body.choosing .plan{display:none}
+.choose h1{font-size:30px;margin:10px 0 4px}
+.choose .lead{color:var(--mute);margin:0 0 20px}
+.pfs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pfc{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px;transition:transform .15s,box-shadow .15s}
+.pfc:hover{transform:translateY(-2px);box-shadow:0 10px 24px -14px rgba(0,0,0,.25)}
+.pfc b{display:block;font-size:17px}.pfc span{display:block;font-size:13.5px;color:var(--mute);margin-top:4px}
+.pfc em{float:right;font-style:normal;font-size:12.5px;font-weight:600;color:var(--green);background:var(--green-bg);padding:2px 9px;border-radius:999px}
+.under{margin-top:18px;font-size:14px;color:var(--mute)}.under a{color:var(--green)}
+.dur{color:var(--mute);font-size:15px;font-weight:500}
+.step{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.stn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:700}
+.step h3{margin:2px 0 10px;font-size:16.5px}.step h3 small{font-weight:500;color:var(--mute);font-size:13px;margin-left:6px}
+.step .quote{font-size:18px;font-weight:600;line-height:1.45}
+.step .fiche{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.rappel{font-size:13.5px;color:var(--mute);margin:6px 4px 0}.rappel a{color:var(--green)}
+.skipb{font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+.okb{font-size:13px;font-weight:600;color:var(--green)}
+.declist .dec{border-top:1px solid var(--line);padding:10px 0}
 @media (max-width:1180px){
- .wrap{grid-template-columns:210px minmax(0,1fr)}
+ .wrap{grid-template-columns:200px minmax(0,1fr)}
  .side{position:fixed;top:0;right:0;bottom:0;width:min(400px,100%);max-height:none;border-radius:0;z-index:50;transform:translateX(105%);transition:transform .22s;overflow:auto}
  .side.on{transform:none}
  .closex{display:block;position:absolute;top:12px;right:12px}
@@ -185,7 +209,7 @@ pre.sum{white-space:pre-wrap;font-family:inherit;font-size:13.5px;background:var
 @media (max-width:760px){
  html{scroll-padding-top:150px}
  .top{padding:8px 12px 0}.brand{font-size:16px}
- .row1 .pills{order:5;flex-basis:100%}
+ .livebox{order:5;flex-basis:100%;justify-content:flex-end}
  .hide-m{display:none}
  .wrap{grid-template-columns:1fr;padding:12px 12px 120px}
  .plan{position:static;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
@@ -202,23 +226,18 @@ pre.sum{white-space:pre-wrap;font-family:inherit;font-size:13.5px;background:var
 <body>
 <header class="top">
   <div class="row1">
-    <a class="brand" id="brand" href="https://sathyanadar.github.io/mastertri/" title="Retour à Master'Tri" style="text-decoration:none"><span style="color:var(--mute);font-weight:500">⌂</span> Médi'Tri · Entretien</a>
-    <div class="pills" id="pills"></div>
-    <span class="clock" id="clock">00:00 <small id="tgt"></small></span>
-    <button class="tb dark" data-act="timer" id="tbtn">Démarrer</button>
-    <button class="tb rec" id="recbtn" data-act="open" data-p="rec"><i></i><span id="reclabel">Enregistrer</span></button>
-    <button class="tb hide-m" data-act="open" data-p="rules">Règles</button>
-    <button class="tb hide-m" data-act="open" data-p="bilan">Bilan</button>
+    <a class="brand" id="brand" href="https://sathyanadar.github.io/mastertri/" title="Retour à Master'Tri" style="text-decoration:none"><span style="color:var(--mute);font-weight:500">⌂</span> Entretien</a>
+    <button class="who" id="who" data-act="choose" title="Changer de profil"></button>
+    <div class="sp"></div>
+    <div class="livebox" id="livebox"><span class="clock" id="clock">00:00 <small id="tgt"></small></span><button class="tb" data-act="timer" id="tbtn" title="Pause">❚❚</button><button class="tb rec" id="recbtn" data-act="open" data-p="rec"><i></i><span id="reclabel"></span></button><button class="tb dark" data-act="sec" data-id="fin">Terminer</button></div>
+    <button class="tb" data-act="open" data-p="rules" title="Règles et contacts">Règles</button>
   </div>
   <div class="bar"><i id="pbar"></i></div>
 </header>
 <div class="wrap">
   <nav class="plan" id="plan"></nav>
   <main id="main"></main>
-  <aside class="side" id="side"></aside>
 </div>
-<button class="decbtn" data-act="side">Décisions <span id="decn"></span></button>
-<div class="mbar"><button data-act="open" data-p="rules">Règles</button><button data-act="open" data-p="link">LinkedIn</button><button data-act="open" data-p="bilan">Bilan</button></div>
 <div class="shade" id="shade" data-act="close"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"><div class="dhd"><h3 id="dtitle"></h3><button class="x" data-act="close" aria-label="Fermer">✕</button></div><div class="dbd" id="dbody"></div></aside>
 
@@ -1633,13 +1652,13 @@ const KEY="meditri-entretien-v6";
 const DEC={D1:["#C0504D","#FBE3E2"],D2:["#2E86AB","#DDEEF6"],D3:["#B5761A","#FBEBD3"],D4:["#8E6C8A","#EEE4ED"],D5:["#4F7A3A","#E3EFDC"],D6:["#1F4E5F","#DCE7EB"],D7:["#2D8473","#DAF0EB"]};
 const BLOC={O:"#8A9BA3",A:"#2E86AB",B:"#1F4E5F",C:"#3FA796",D:"#E09F3E",E:"#6A994E",T:"#8E6C8A",F:"#C0504D",Z:"#1d7f46",Q:"#1F4E5F"};
 const PROFILES=[
- {id:"titulaire",name:"Titulaire",dur:30,officine:true},
- {id:"equipe",name:"Équipe officine",dur:25,officine:true},
- {id:"groupement",name:"Groupement",dur:25},
- {id:"cyclamed",name:"Cyclamed",dur:20},
- {id:"labo",name:"Labo de para",dur:20},
- {id:"patient",name:"Patient",dur:10},
- {id:"hopital",name:"Hôpital / EHPAD",dur:20}];
+ {id:"titulaire",name:"Titulaire",dur:30,officine:true,desc:"Le décideur : achats, prix, place. C'est lui qui compte pour décider."},
+ {id:"equipe",name:"Équipe officine",dur:25,officine:true,desc:"Préparateurs, adjoints, étudiants : ils vivent les sacs tous les jours."},
+ {id:"groupement",name:"Groupement",dur:25,desc:"Qui décide de l'affichage, des promos et qui paie."},
+ {id:"cyclamed",name:"Cyclamed",dur:20,desc:"Ce qui se passe après le bac, et si trier les emballages sert."},
+ {id:"labo",name:"Labo de para",dur:20,desc:"Paierait-il une partie de la carotte contre un bilan RSE ?"},
+ {id:"patient",name:"Patient",dur:10,desc:"C'est lui qui trie : ce qu'il sait, ce qu'il fait."},
+ {id:"hopital",name:"Hôpital / EHPAD",dur:20,desc:"Deuxième marché possible : qui trie, qui paie."}];
 const FICHE={
  officine:[["officine","Officine"],["ville","Ville"],["personne","Personne et rôle"],["groupement","Groupement"],["emplacement","Emplacement",["","Centre-ville","Quartier","Rural","Centre commercial"]],["ecran","Écran en vitrine",["","Oui","Non"]]],
  groupement:[["groupement","Groupement"],["personne","Personne et rôle"],["taille","Nombre d'officines"],["proprio","Propriétaire (coopérative, grossiste, fonds)"]],
@@ -1683,11 +1702,21 @@ const allItems=()=>sections().flatMap(items);
 const curSec=()=>{ const ss=sections(); return ss.find(s=>s.id===S.sec[S.profile])||ss[0]; };
 
 /* ---------- render ---------- */
+function started(){ return !!S.t0||S.acc>0||REC.state!=="idle"; }
 function render(){
-  document.getElementById("pills").innerHTML=PROFILES.map(p=>`<button class="${p.id===S.profile?"on":""}" data-act="pf" data-id="${p.id}">${esc(p.name)}</button>`).join("");
-  document.getElementById("tgt").textContent="/ "+P().dur+" min";
-  renderPlan(); renderSec(); renderSide(); progress(); tick(); recUI();
+  document.body.classList.toggle("choosing",!S.chosen);
+  document.getElementById("who").textContent=S.chosen?`${P().name} · ${P().dur} min ▾`:"";
+  document.getElementById("tgt").textContent="/ "+P().dur;
+  if(!S.chosen){ document.getElementById("plan").innerHTML=""; document.getElementById("main").innerHTML=chooseHTML(); progress(); tick(); recUI(); return; }
+  renderPlan(); renderSec(); progress(); tick(); recUI();
 }
+function chooseHTML(){
+  const n=(S.saved||[]).length;
+  return `<div class="choose"><h1>Qui interroges-tu ?</h1><p class="lead">Choisis le profil : le guide s'adapte.</p>
+  <div class="pfs">${PROFILES.map(p=>`<button class="pfc" data-act="pf" data-id="${p.id}"><em>${p.dur} min</em><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div>
+  <p class="under">${n?`<a href="#" data-act="open" data-p="bilan">${n} entretien${n>1?"s":""} enregistré${n>1?"s":""}</a> · `:""}<a href="#" data-act="open" data-p="rules">Les règles d'entretien</a> · <a href="#" data-act="open" data-p="link">Messages LinkedIn</a></p></div>`;
+}
+function renderSide(){}
 function progress(){ const it=allItems(); const d=it.filter(i=>S.d[i]).length; document.getElementById("pbar").style.width=(it.length?d/it.length*100:0)+"%"; }
 function renderPlan(){
   const ss=sections(), cur=curSec();
@@ -1700,7 +1729,7 @@ function renderPlan(){
 }
 function renderSec(){
   const s=curSec(), col=colOf(s), ss=sections(), i=ss.findIndex(x=>x.id===s.id);
-  let h=`<div class="sh" style="--c:${col}"><span class="big">${s.L==="O"?"✦":s.L==="Z"?"✓":esc(s.L)}</span><h1>${esc(s.title)}</h1></div><div class="tags">${s.min?`<span class="tag">⏱ ${s.min} min</span>`:""}${secTags(s)}</div>`;
+  let h=`<div class="sh" style="--c:${col};margin-bottom:16px"><span class="big">${s.L==="O"?"✦":s.L==="Z"?"✓":esc(s.L)}</span><h1>${esc(s.title)}</h1>${s.min&&s.kind!=="prep"?`<span class="dur">${s.min} min</span>`:""}</div>`;
   if(s.kind==="prep") h+=prepHTML();
   if(s.kind==="bloc") s.b.items.forEach(it=>{ if(it.q) h+=qCard(it.q,col); else if(it.transition) h+=`<div class="trans"><b>Transition</b>${esc(it.transition)}</div>`; });
   if(s.kind==="tit") C.titulaire.qs.forEach(q=>h+=qCard(q,col));
@@ -1717,31 +1746,30 @@ function secTags(s){
   return (m[s.L]||[]).map(t=>`<span class="tag ${t.startsWith("🚫")?"r":"g"}">${esc(t)}</span>`).join("");
 }
 function prepHTML(){
-  const fk=ficheKey(), f=S.fiche[fk]||{};
-  let h=`<div class="box"><div class="fiche">${FICHE[fk].map(([k,l,opt])=>`<label>${esc(l)}${opt?`<select data-in="fiche" data-k="${k}">${opt.map(o=>`<option ${f[k]===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`:`<input data-in="fiche" data-k="${k}" value="${esc(f[k])}">`}</label>`).join("")}</div></div>`;
-  // to prepare
-  const prep={officine:"Fiche à remplir avant : ville, emplacement, groupement, écran en vitrine. Sources : Google Maps, Street View, site de l'officine, LinkedIn.",groupement:C.groupement.prep_intro+" "+C.groupement.prep.join(" · "),cyclamed:C.cyclamed.intro.text,labo:C.labo.but,patient:C.patient.intro,hopital:C.hopital.intro}[fk];
-  h+=`<div class="box y"><span class="chip-h">📝 Avant l'appel</span><div style="font-size:14.5px">${esc(prep)}</div></div>`;
-  if(S.profile==="labo") h+=`<div class="box y" style="border-left-color:var(--red);background:var(--red-bg)"><span class="chip-h">⚖ À valider</span><div style="font-size:14.5px">${esc(C.labo.legal)}</div></div>`;
-  // checklist
-  const ck=S.chk[S.profile]||{};
-  h+=`<div class="box"><h3>Les règles, cochées avant d'appeler</h3><div class="chk">${C.rules.map((r,i)=>`<label class="${ck[i]?"done":""}"><input type="checkbox" data-in="chk" data-i="${i}" ${ck[i]?"checked":""}><span><b>${esc(r.label.replace(/\s*:$/,""))}</b> — ${esc(r.text)}</span></label>`).join("")}</div></div>`;
-  // opening
-  if(P().officine) h+=`<div class="card" style="--c:#8A9BA3"><div class="ch"><span class="qtag" style="background:var(--soft)">★ Ouverture</span></div><div class="qt">${esc(C.opening.proposal)} <span class="pp" title="Version validée : ${esc(C.opening.validated)}">✎ proposé</span></div><div style="font-size:13.5px;color:var(--mute)">${esc(C.opening.note.label)} ${esc(C.opening.note.text)}</div></div>`;
-  // start
-  const running=!!S.t0||S.acc>0;
-  h+=`<div class="box" style="text-align:center;padding:22px"><div class="recopt" style="justify-content:center">${CAN_REC?`<label class="swt"><input type="checkbox" id="wantrec" ${S.wantRec!==false?"checked":""} data-in="wantrec"> 🎙 Enregistrer et transcrire</label><span style="font-size:13px;color:var(--mute)">${REC.mode==="visio"?"Visio : son de l'onglet + micro":"Micro de l'ordinateur"} · <a href="#" data-act="recmode2">changer</a></span>`:`<span style="font-size:13.5px;color:var(--mute)">🎙 Pour enregistrer et transcrire : <a href="${DICDATRI_URL}" target="_blank" rel="noopener">ouvre la version Dicda'Tri</a></span>`}</div>
-  ${CAN_REC?`<label class="consent" style="max-width:520px;margin:10px auto 0;text-align:left"><input type="checkbox" id="consent2" ${S.consent?"checked":""} data-in="consent"><span>La personne a accepté d'être enregistrée.</span></label>`:""}
-  <button class="btn big" style="margin-top:14px" data-act="begin">${running?"Reprendre l'entretien →":"Démarrer l'entretien →"}</button>${REC.err?`<div class="elim">${esc(REC.err)}</div>`:""}</div>`;
+  const fk=ficheKey(), f=S.fiche[fk]||{}, off=P().officine;
+  const but={groupement:C.groupement.intro,cyclamed:C.cyclamed.intro.text,labo:C.labo.but,patient:C.patient.intro,hopital:C.hopital.intro}[S.profile];
+  const want=CAN_REC&&S.wantRec!==false;
+  let h=`<div class="step"><div class="stn">1</div><div style="flex:1"><h3>Qui tu appelles <small>facultatif, pour le résumé</small></h3><div class="fiche">${FICHE[fk].slice(0,4).map(([k,l,opt])=>`<label>${esc(l)}<input data-in="fiche" data-k="${k}" value="${esc(f[k])}"></label>`).join("")}</div></div></div>`;
+  h+=off?`<div class="step"><div class="stn">2</div><div><h3>Ta première phrase</h3><div class="quote">${esc(C.opening.proposal)}</div></div></div>`
+         :`<div class="step"><div class="stn">2</div><div><h3>Le but de l'appel</h3><div style="font-size:15px">${esc(but)}</div></div></div>`;
+  h+=`<div class="step"><div class="stn">3</div><div style="flex:1"><h3>C'est parti</h3>`;
+  if(CAN_REC){ h+=`<label class="swt" style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" data-in="wantrec" ${want?"checked":""} style="width:20px;height:20px;accent-color:var(--red)"> 🎙 Enregistrer l'appel <span style="font-weight:400;color:var(--mute);font-size:13.5px">· transcription rangée sous chaque question</span></label>`;
+    if(want){ h+=`<label class="consent"><input type="checkbox" id="consent2" ${S.consent?"checked":""} data-in="consent"><span>La personne a accepté d'être enregistrée.</span></label>`;
+      if(CAN_VISIO) h+=`<p style="font-size:13px;color:var(--mute);margin:6px 0 0">${REC.mode==="visio"?"Visio : son de l'onglet + ton micro":"Micro de l'ordinateur"} · <a href="#" data-act="recmode2">${REC.mode==="visio"?"passer au micro seul":"c'est une visio"}</a></p>`;
+      if(IS_MOBILE) h+=`<p style="font-size:13px;color:var(--mute);margin:6px 0 0">Garde l'écran allumé et reste sur cette page. Pour un appel, mets le haut-parleur.</p>`; } }
+  else h+=`<p style="font-size:13.5px;color:var(--mute);margin:0">Pour enregistrer l'appel : <a href="${DICDATRI_URL}" target="_blank" rel="noopener">ouvre la version Master'Tri</a>.</p>`;
+  h+=`<button class="btn big" style="margin-top:14px" data-act="begin">${started()?"Reprendre l'entretien →":"Démarrer l'entretien →"}</button>${REC.err?`<div class="elim">${esc(REC.err)}</div>`:""}</div></div>`;
+  h+=`<p class="rappel">Rappel : des faits passés (« la dernière fois… »), jamais d'hypothèse, rien sur la borne${off?", et on ne dit pas « MNU » avant la transition":""}. <a href="#" data-act="open" data-p="rules">Toutes les règles</a></p>`;
+  if(S.profile==="labo") h+=`<p class="rappel" style="color:var(--red)">⚖ ${esc(C.labo.legal)}</p>`;
   return h;
 }
 function qCard(id,col){
   const q=C.questions[id], sel=S.a[id], isP=q.proposal&&q.proposal.field==="text", rp=q.proposal&&q.proposal.field==="relance";
   let h=`<div class="card ${S.d[id]===true?"done":S.d[id]===false?"skip":""} ${liveCls(id)}" style="--c:${col}" id="c-${id}" data-q="${id}">
-  <div class="ch"><span class="qtag">★ ${esc(id)}</span><span class="livetag">● en cours</span>${stBtns(id)}</div>
+  <div class="ch"><span class="qtag">${esc(id)}</span><span class="livetag">● en cours</span>${stBtns(id)}</div>
   <div class="qt">${esc(isP?q.proposal.text:q.text)}${isP?` <span class="pp" title="Version validée : ${esc(q.text)}">✎ proposé</span>`:""}</div>`;
   if(q.relance) h+=`<div class="rel"><b>↪ Relance</b> ${esc(rp?q.proposal.text:q.relance)}${rp?` <span class="pp" style="font-size:11px;color:var(--yel);background:var(--yel-bg);padding:1px 6px;border-radius:6px" title="Version validée : ${esc(q.relance)}">✎</span>`:""}</div>`;
-  h+=`<div class="lab">Si on entend…</div><div class="opts">${q.answers.map((a,i)=>`<button class="opt ${a.other?"other":""} ${sel===i?"on":""}" data-act="ans" data-q="${id}" data-i="${i}">${esc(a.hear)}</button>`).join("")}</div>`;
+  h+=`<div class="lab">Il répond plutôt…</div><div class="opts">${q.answers.map((a,i)=>`<button class="opt ${a.other?"other":""} ${sel===i?"on":""}" data-act="ans" data-q="${id}" data-i="${i}">${esc(a.hear)}</button>`).join("")}</div>`;
   if(sel!=null&&q.answers[sel]){ const a=q.answers[sel];
     if(a.other) h+=`<textarea class="n" data-in="o" data-q="${id}" placeholder="Sa réponse, mot pour mot…">${esc(S.o[id])}</textarea>`;
     h+=nextHTML(id,a); }
@@ -1750,7 +1778,8 @@ function qCard(id,col){
   h+=`<textarea class="n" data-in="n" data-q="${id}" placeholder="Notes, chiffres, verbatim…">${esc(S.n[id])}</textarea></div>`;
   return h;
 }
-function stBtns(id){ return `<span class="st"><button class="${S.d[id]===true?"on ok":""}" data-act="st" data-q="${id}" data-v="1">Posée</button><button class="${S.d[id]===false?"on no":""}" data-act="st" data-q="${id}" data-v="0">Passée</button></span>`; }
+function stBtns(id){ const v=S.d[id]; const auto=!!C.questions[id];
+  return `<span class="st" style="align-items:center">${v===true?`<span class="okb">✓ posée</span>`:""}${!auto&&v!==true?`<button data-act="st" data-q="${id}" data-v="1">✓ Posée</button>`:""}<button class="skipb" data-act="st" data-q="${id}" data-v="0">${v===false?"passée (annuler)":"passer"}</button></span>`; }
 function nextHTML(id,a){
   if(!a.say) return "";
   const ids=new Set(allItems()); const go=a.go&&ids.has(a.go)?a.go:null;
@@ -1787,24 +1816,16 @@ function decInsights(){
     const txt=an.other?("Autre : "+(S.o[id]||"à compléter")):an.means; q.decides.forEach(d=>{ if(out[d]) out[d].push([id,txt]); }); });
   return out;
 }
-function renderSide(){
-  const ins=decInsights(); const lit=Object.values(ins).filter(x=>x.length).length;
-  document.getElementById("decn").textContent=P().officine?`${lit}/7`:"";
-  let h=`<button class="x closex" data-act="side">✕</button><h2>Décisions ${P().officine?`<span style="color:var(--green)">${lit}/7</span>`:""}</h2><div class="sub">${P().officine?"Se remplit toute seule quand tu cliques une réponse.":"Ce que cet entretien éclaire :"}</div>`;
-  const anyRel=P().officine||C.decisions.some(d=>new RegExp({groupement:"roupement",cyclamed:"yclamed",labo:"labo",patient:"atient",hopital:"ôpital"}[S.profile]||"$^","i").test(d.ailleurs));
-  C.decisions.forEach(d=>{ const L=ins[d.id];
-    const rel=!anyRel||P().officine||new RegExp({groupement:"roupement",cyclamed:"yclamed",labo:"labo",patient:"atient",hopital:"ôpital"}[S.profile]||"$^","i").test(d.ailleurs);
-    if(!P().officine&&!rel) return;
-    h+=`<div class="dec ${L.length?"lit":""}"><div class="dh">${chipD(d.id)}<span>${esc(d.text)}</span>${P().officine?`<span class="n">${L.length?"✓ "+L.length:d.questions}</span>`:""}</div>${L.length?`<ul>${L.map(([q,t])=>`<li><b>${esc(q)}</b>${esc(t)}</li>`).join("")}</ul>`:""}</div>`; });
-  document.getElementById("side").innerHTML=h;
-}
 function finHTML(){
   const it=allItems(), pos=it.filter(i=>S.d[i]===true).length, ins=decInsights(), lit=Object.values(ins).filter(x=>x.length).length;
   const ms=S.acc+(S.t0?Date.now()-S.t0:0);
   let h=`<div class="stats"><div class="stat"><b>${pos}/${it.length}</b><span>questions posées</span></div><div class="stat"><b>${Math.round(ms/60000)} min</b><span>de durée</span></div>${P().officine?`<div class="stat"><b>${lit}/7</b><span>décisions éclairées</span></div>`:""}<div class="stat"><b>${(S.tr||[]).length||"—"}</b><span>passages transcrits</span></div></div>`;
   if(REC.state==="live"||REC.state==="paused") h+=`<div class="box y"><b>L'enregistrement tourne encore.</b> <button class="btn" style="margin-left:8px;padding:8px 14px" data-act="recstop">■ Terminer et transcrire</button></div>`;
   if(REC.state==="transcribing") h+=`<div class="box"><b>${esc(REC.msg)}</b><div class="pbar"><i style="width:${REC.pct}%"></i></div><span style="font-size:13px;color:var(--mute)">Tu peux compléter tes notes pendant ce temps.</span></div>`;
-  h+=`<div class="box"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="copy" data-act="copysum">Copier le résumé</button>${(S.tr||[]).length?`<button class="copy" style="background:var(--teal)" data-act="copyclaude">Copier pour Claude (synthèse)</button>`:""}<button class="copy" style="background:var(--ink)" data-act="savei">Enregistrer dans le bilan</button><button class="copy" style="background:var(--soft);color:var(--ink)" data-act="reset">Nouvel entretien</button></div><pre class="sum" id="sumtxt">${esc(resume())}</pre></div>`;
+  h+=`<div class="box"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="copy" data-act="copysum">Copier le résumé</button>${(S.tr||[]).length?`<button class="copy" style="background:var(--teal)" data-act="copyclaude">Copier pour Claude (synthèse)</button>`:""}<button class="copy" style="background:var(--ink)" data-act="savei">Enregistrer dans le bilan</button><button class="copy" style="background:var(--soft);color:var(--ink)" data-act="reset">Nouvel entretien</button></div></div>`;
+  if(P().officine){ const L=C.decisions.filter(d=>ins[d.id].length);
+    h+=`<div class="box"><h3>Ce que cet entretien éclaire</h3>${L.length?`<div class="declist">${L.map(d=>`<div class="dec"><div class="dh">${chipD(d.id)}<span>${esc(d.text)}</span></div><ul>${ins[d.id].map(([q,t])=>`<li><b>${esc(q)}</b>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`:`<p style="color:var(--mute);margin:0">Rien encore : clique les réponses pendant l'appel.</p>`}</div>`; }
+  h+=`<details class="box"><summary style="cursor:pointer;font-weight:600">Voir le résumé complet</summary><pre class="sum" id="sumtxt" style="margin-top:10px">${esc(resume())}</pre></details>`;
   return h;
 }
 
@@ -1869,7 +1890,7 @@ function openP(p){
   document.getElementById("dtitle").textContent=t; document.getElementById("dbody").innerHTML=drawerHTML(p);
   document.getElementById("drawer").classList.add("on"); document.getElementById("shade").classList.add("on"); S._open=p;
 }
-function closeP(){ document.getElementById("drawer").classList.remove("on"); document.getElementById("shade").classList.remove("on"); document.getElementById("side").classList.remove("on"); S._open=null; }
+function closeP(){ document.getElementById("drawer").classList.remove("on"); document.getElementById("shade").classList.remove("on"); S._open=null; }
 function drawerHTML(p){
   if(p==="rec") return recDrawer();
   if(p==="rules") return C.rules.map(r=>`<div class="rule"><b>${esc(r.label.replace(/:$/,""))}</b><br>${esc(r.text)}</div>`).join("")+`<h4>Qui interroger</h4>`+C.who.map(w=>`<div class="rule"><b>${esc(w.profil)}</b> · ${esc(w.duree)}<br>${esc(w.pourquoi)}</div>`).join("")+`<h4>Messages LinkedIn</h4><button class="copy" data-act="open" data-p="link">Voir les messages</button>`;
@@ -1882,6 +1903,8 @@ function drawerHTML(p){
 /* ---------- enregistrement (moteur Dicda'Tri) ---------- */
 const DICDATRI_URL="https://sathyanadar.github.io/mastertri/entretien/";
 const CAN_REC=(()=>{ try{ return window.top===window.self && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder); }catch(e){ return false; } })();
+const IS_MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const CAN_VISIO=!IS_MOBILE&&!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
 const REC={state:"idle",mode:"mic",model:"onnx-community/whisper-small",live:null,recorder:null,ctx:null,streams:[],chunks:[],start:0,pausedAcc:0,pauseAt:0,blob:null,pct:0,msg:"",err:"",worker:null,device:"wasm",wake:null};
 const liveCls=id=>REC.live===id&&REC.state!=="idle"&&REC.state!=="done"?"live":"";
 function recSec(){ if(!REC.start) return 0; const now=REC.state==="paused"?REC.pauseAt:performance.now(); return (now-REC.start-REC.pausedAcc)/1000; }
@@ -1908,10 +1931,18 @@ async function startRec(){
     if(REC.mode==="visio"){ display=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true}); REC.streams.push(display);
       if(!display.getAudioTracks().length){ stopStreams(); REC.err="Aucun son partagé. Recommence en cochant « Partager l'audio de l'onglet »."; drawRec(); return; } }
     const mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); REC.streams.push(mic);
-    REC.ctx=new (window.AudioContext||window.webkitAudioContext)(); const dest=REC.ctx.createMediaStreamDestination();
-    REC.ctx.createMediaStreamSource(mic).connect(dest);
-    if(display){ REC.ctx.createMediaStreamSource(new MediaStream(display.getAudioTracks())).connect(dest); display.getTracks().forEach(t=>t.addEventListener("ended",()=>{ if(REC.recorder) stopRec(); })); }
-    const mime=pickMime(); REC.recorder=new MediaRecorder(dest.stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:undefined);
+    let stream=mic;
+    if(display){ // visio : on mélange le son de l'onglet et le micro
+      REC.ctx=new (window.AudioContext||window.webkitAudioContext)(); try{ await REC.ctx.resume(); }catch(e){}
+      const dest=REC.ctx.createMediaStreamDestination();
+      REC.ctx.createMediaStreamSource(mic).connect(dest);
+      REC.ctx.createMediaStreamSource(new MediaStream(display.getAudioTracks())).connect(dest);
+      display.getTracks().forEach(t=>t.addEventListener("ended",()=>{ if(REC.recorder) stopRec(); }));
+      stream=dest.stream;
+    } else REC.ctx=null; // micro seul : enregistré tel quel (plus fiable sur téléphone)
+    mic.getAudioTracks().forEach(t=>t.addEventListener("ended",()=>{ if(REC.recorder&&REC.recorder.state!=="inactive"){ REC.err="Le micro s'est coupé (écran verrouillé ou appli changée ?). L'audio enregistré jusque-là est gardé."; stopRec(); } }));
+    const mime=pickMime(); REC.recorder=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:undefined);
+    REC.recorder.onerror=e=>{ REC.err="Erreur d'enregistrement : "+((e.error&&e.error.message)||"inconnue")+". L'audio déjà enregistré est gardé."; stopRec(); };
     REC.chunks=[]; await idbClear(); await idbMeta({mime:REC.recorder.mimeType||mime||"audio/webm",at:Date.now(),profile:S.profile,finished:false});
     REC.recorder.ondataavailable=e=>{ if(e.data&&e.data.size){ REC.chunks.push(e.data); idbAdd(e.data); } };
     REC.recorder.onstop=onRecStop; REC.recorder.start(5000);
@@ -1924,7 +1955,12 @@ async function startRec(){
   }catch(err){ stopStreams(); REC.recorder=null; REC.state="idle"; const n=err&&err.name;
     REC.err=n==="NotAllowedError"?"Accès refusé : autorise le micro (et le partage d'écran pour une visio).":n==="NotFoundError"?"Aucun micro détecté.":"Impossible de démarrer : "+((err&&err.message)||err); drawRec(); }
 }
-function pauseRec(){ const r=REC.recorder; if(!r) return; if(r.state==="recording"){ r.pause(); REC.pauseAt=performance.now(); REC.state="paused"; } else if(r.state==="paused"){ r.resume(); REC.pausedAcc+=performance.now()-REC.pauseAt; REC.state="live"; } recUI(); drawRec(); }
+function pauseRec(){ const r=REC.recorder; if(!r) return;
+  try{
+    if(r.state==="recording"){ r.pause(); REC.pauseAt=performance.now(); REC.state="paused"; if(S.t0){ S.acc+=Date.now()-S.t0; S.t0=null; } }
+    else if(r.state==="paused"){ r.resume(); REC.pausedAcc+=performance.now()-REC.pauseAt; REC.state="live"; if(!S.t0) S.t0=Date.now(); }
+  }catch(e){ REC.err="La pause n'est pas possible sur cet appareil : l'enregistrement continue."; }
+  save(); recUI(); drawRec(); tick(); }
 function stopRec(){ if(REC.recorder&&REC.recorder.state!=="inactive") REC.recorder.stop(); }
 function stopStreams(){ REC.streams.forEach(s=>s.getTracks().forEach(t=>t.stop())); REC.streams=[]; }
 async function onRecStop(){
@@ -1993,7 +2029,7 @@ function recDrawer(){
   let h="";
   if(REC.state==="idle"){
     h+=`<p style="margin-top:0">L'audio et la transcription restent sur cet ordinateur (moteur Dicda'Tri). Pendant l'appel, clique sur la question que tu poses : la transcription sera rangée dessous.</p>
-    <div class="seg2"><button class="${REC.mode==="mic"?"on":""}" data-act="recmode" data-m="mic"><b>🎙 Sur place / téléphone</b>Micro de l'ordinateur</button><button class="${REC.mode==="visio"?"on":""}" data-act="recmode" data-m="visio"><b>💻 Visio</b>Son de l'onglet + ton micro</button></div>
+    ${CAN_VISIO?`<div class="seg2"><button class="${REC.mode==="mic"?"on":""}" data-act="recmode" data-m="mic"><b>🎙 Sur place / téléphone</b>Micro de l'ordinateur</button><button class="${REC.mode==="visio"?"on":""}" data-act="recmode" data-m="visio"><b>💻 Visio</b>Son de l'onglet + ton micro</button></div>`:`<p style="font-size:13px;color:var(--mute)">Sur téléphone : garde l'écran allumé et reste sur cette page pendant tout l'appel (si tu changes d'appli, le micro se coupe). Pour un appel, mets le haut-parleur.</p>`}
     ${REC.mode==="visio"?`<p style="font-size:13px;color:#6b7a80;margin:4px 0">Au démarrage, choisis l'onglet de la visio et coche « Partager l'audio de l'onglet ».</p>`:""}
     <label class="consent"><input type="checkbox" id="consent"><span>La personne a accepté d'être enregistrée (on le demande dans la phrase d'ouverture).</span></label>
     <button class="bigbtn b-rec" data-act="recstart">● Démarrer l'enregistrement</button>`;
@@ -2007,7 +2043,7 @@ function recDrawer(){
   }
   if(REC.state==="transcribing"){
     h+=`<p style="margin-top:0"><b>${esc(REC.msg)}</b></p><div class="bar"><i style="width:${REC.pct}%"></i></div>
-    <p style="font-size:13px;color:#6b7a80">${REC.device==="webgpu"?"Avec accélération graphique : rapide.":"Sans carte graphique récente : compte à peu près la durée de l'entretien."} Tu peux continuer à remplir tes notes pendant ce temps.</p>
+    <p style="font-size:13px;color:#6b7a80">${IS_MOBILE?"Sur téléphone, c'est lent et ça vide la batterie : tu peux aussi télécharger l'audio et le transcrire sur un ordinateur avec Dicta'Tri (onglet Importer).":REC.device==="webgpu"?"Avec accélération graphique : rapide.":"Sans carte graphique récente : compte à peu près la durée de l'entretien."} Tu peux continuer à remplir tes notes pendant ce temps.</p>
     <button class="bigbtn b-soft" data-act="recdl">Télécharger l'audio</button>`;
   }
   if(REC.state==="done"){
@@ -2030,26 +2066,30 @@ window.addEventListener("beforeunload",e=>{ if(REC.state==="live"||REC.state==="
 /* ---------- chrono ---------- */
 function tick(){ const ms=S.acc+(S.t0?Date.now()-S.t0:0); const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;
   const el=document.getElementById("clock"); el.firstChild.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0")+" ";
-  el.classList.toggle("over",m>=P().dur); document.getElementById("tbtn").textContent=S.t0?"Pause":(S.acc?"Reprendre":"Démarrer"); }
+  el.classList.toggle("over",m>=P().dur);
+  document.getElementById("livebox").style.display=S.chosen&&started()?"":"none";
+  const running=REC.state==="live"||(REC.state!=="paused"&&!!S.t0); const tb=document.getElementById("tbtn"); tb.textContent=running?"❚❚":"▶"; tb.title=running?"Pause":"Reprendre";
+  document.getElementById("recbtn").style.display=REC.state==="idle"?"none":""; }
 setInterval(tick,1000);
 
 /* ---------- événements ---------- */
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]"); if(!b) return; const a=b.dataset.act;
-  if(a==="pf"){ if(REC.state==="live"||REC.state==="paused") return; S.profile=b.dataset.id; save(); render(); scrollTo(0,0); return; }
+  if(a==="pf"){ e.preventDefault(); if(REC.state==="live"||REC.state==="paused") return; closeP(); S.profile=b.dataset.id; S.chosen=true; S.sec[S.profile]="prep"; save(); render(); scrollTo(0,0); return; }
+  if(a==="choose"){ if(started()&&!armed(b)) return; S.chosen=false; save(); render(); scrollTo(0,0); return; }
   if(a==="sec"){ e.preventDefault(); goSec(b.dataset.id); return; }
   if(a==="ans"){ const q=b.dataset.q,i=+b.dataset.i; S.a[q]=S.a[q]===i?null:i; if(S.a[q]!=null&&S.d[q]==null) S.d[q]=true; save(); rerenderCard(q); renderPlan(); renderSide(); progress(); return; }
   if(a==="st"){ const q=b.dataset.q,v=b.dataset.v==="1"; S.d[q]=S.d[q]===v?null:v; if(S.d[q]==null) delete S.d[q]; save(); const el=document.getElementById("c-"+q); if(C.questions[q]) rerenderCard(q); else { renderSec(); } renderPlan(); progress(); return; }
   if(a==="why"){ S.why=S.why===b.dataset.q?null:b.dataset.q; rerenderCard(b.dataset.q); return; }
   if(a==="go"){ goTo(b.dataset.q,b.dataset.from); return; }
   if(a==="g"){ const i=b.dataset.i,k=b.dataset.k; S.g[i]=S.g[i]||{}; S.g[i][k]=!S.g[i][k]; save(); b.classList.toggle("on",S.g[i][k]); b.textContent=S.g[i][k]?"✓":""; return; }
-  if(a==="timer"){ if(S.t0){ S.acc+=Date.now()-S.t0; S.t0=null; } else S.t0=Date.now(); save(); tick(); return; }
-  if(a==="begin"){ if(!S.t0) S.t0=Date.now(); save(); tick();
-    const want=CAN_REC&&document.getElementById("wantrec")&&document.getElementById("wantrec").checked&&REC.state==="idle";
-    if(want){ if(!S.consent){ REC.err="Coche d'abord que la personne a accepté l'enregistrement."; renderSec(); return; } REC.err=""; startRec().then(()=>{ if(REC.state!=="live"){ renderSec(); return; } const ss=sections(); goSec(ss[1].id); const f=items(ss[1])[0]; if(f) focusQ(f); }); return; }
-    const ss=sections(); goSec(ss[1].id); return; }
+  if(a==="timer"){ if(REC.state==="live"||REC.state==="paused"){ pauseRec(); return; } if(S.t0){ S.acc+=Date.now()-S.t0; S.t0=null; } else S.t0=Date.now(); save(); tick(); return; }
+  if(a==="begin"){
+    const want=CAN_REC&&S.wantRec!==false&&REC.state==="idle";
+    if(want){ if(!S.consent){ REC.err="Coche d'abord que la personne a accepté l'enregistrement."; renderSec(); return; }
+      REC.err=""; startRec().then(()=>{ if(REC.state!=="live"){ renderSec(); return; } if(!S.t0) S.t0=Date.now(); save(); const ss=sections(); goSec(ss[1].id); const f=items(ss[1])[0]; if(f) focusQ(f); }); return; }
+    if(!S.t0) S.t0=Date.now(); save(); tick(); const ss=sections(); goSec(ss[1].id); return; }
   if(a==="recmode2"){ e.preventDefault(); REC.mode=REC.mode==="visio"?"mic":"visio"; renderSec(); return; }
-  if(a==="side"){ document.getElementById("side").classList.toggle("on"); document.getElementById("shade").classList.toggle("on",document.getElementById("side").classList.contains("on")); return; }
   if(a==="open"){ openP(b.dataset.p); return; }
   if(a==="tofin"){ closeP(); goSec("fin"); return; }
   if(a==="close"){ closeP(); return; }
@@ -2063,7 +2103,7 @@ document.addEventListener("click",e=>{
   if(a==="recdl"){ dlAudio(); return; }
   if(a==="rectr"){ transcribe(); return; }
   if(a==="savei"){ const rec={profile:S.profile,fiche:S.fiche[ficheKey()]||{},date:new Date().toLocaleDateString("fr-FR"),a:S.a,o:S.o,n:S.n,d:S.d,g:S.g,calc:S.calc,tr:S.tr,marks:S.marks}; S.saved=S.saved||[]; S.saved.unshift(JSON.parse(JSON.stringify(rec))); save(); b.textContent="Enregistré ✓"; return; }
-  if(a==="reset"){ if(!armed(b)) return; const keep=S; S=fresh(keep); S.profile=keep.profile; save(); render(); scrollTo(0,0); return; }
+  if(a==="reset"){ if(!armed(b)) return; const keep=S; S=fresh(keep); S.profile=keep.profile; S.chosen=false; save(); render(); scrollTo(0,0); return; }
   if(a==="rm"){ if(!armed(b)) return; S.saved.splice(+b.dataset.i,1); save(); openP("bilan"); return; }
   if(a==="cp"){ copyTxt(resume(S.saved[+b.dataset.i]),b); return; }
 });
@@ -2077,7 +2117,7 @@ document.addEventListener("input",e=>{
   if(k==="o"){ S.o[t.dataset.q]=t.value; renderSide(); }
   if(k==="fiche"){ const fk=ficheKey(); S.fiche[fk]=S.fiche[fk]||{}; S.fiche[fk][t.dataset.k]=t.value; }
   if(k==="chk"){ const c=S.chk[S.profile]=S.chk[S.profile]||{}; c[t.dataset.i]=t.checked; t.closest("label").classList.toggle("done",t.checked); }
-  if(k==="wantrec") S.wantRec=t.checked;
+  if(k==="wantrec"){ S.wantRec=t.checked; save(); renderSec(); return; }
   if(k==="consent") S.consent=t.checked;
   if(k==="gx"){ S.g[t.dataset.i]=S.g[t.dataset.i]||{}; S.g[t.dataset.i].x=t.value; }
   if(k==="calc"){ S.calc[t.dataset.k]=t.value; const e2=euros(); const r=document.getElementById("eur"); if(r) r.textContent=e2==null?"≈ — € / mois":`≈ ${Math.round(e2)} € / mois`; }
