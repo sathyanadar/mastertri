@@ -229,7 +229,7 @@ body.choosing .plan{display:none}
     <a class="brand" id="brand" href="https://sathyanadar.github.io/mastertri/" title="Retour à Master'Tri" style="text-decoration:none"><span style="color:var(--mute);font-weight:500">⌂</span> Entretien</a>
     <button class="who" id="who" data-act="choose" title="Changer de profil"></button>
     <div class="sp"></div>
-    <div class="livebox" id="livebox"><span class="clock" id="clock">00:00 <small id="tgt"></small></span><button class="tb" data-act="timer" id="tbtn" title="Pause">❚❚</button><button class="tb rec" id="recbtn" data-act="open" data-p="rec"><i></i><span id="reclabel"></span></button><button class="tb dark" data-act="sec" data-id="fin">Terminer</button></div>
+    <div class="livebox" id="livebox"><span class="clock" id="clock">00:00 <small id="tgt"></small></span><button class="tb" data-act="timer" id="tbtn" title="Pause">❚❚</button><button class="tb rec" id="recbtn" data-act="open" data-p="rec"><i></i><span id="reclabel"></span></button><button class="tb dark" data-act="end" id="endbtn">Terminer</button></div>
     <button class="tb" data-act="open" data-p="rules" title="Règles et contacts">Règles</button>
   </div>
   <div class="bar"><i id="pbar"></i></div>
@@ -1710,11 +1710,24 @@ function render(){
   if(!S.chosen){ document.getElementById("plan").innerHTML=""; document.getElementById("main").innerHTML=chooseHTML(); progress(); tick(); recUI(); return; }
   renderPlan(); renderSec(); progress(); tick(); recUI();
 }
+// Fin d'entretien : on arrête tout et on sauvegarde automatiquement
+function endInterview(){
+  if(REC.state==="live"||REC.state==="paused") stopRec();
+  if(S.t0){ S.acc+=Date.now()-S.t0; S.t0=null; }
+  S.ended=true; upsertSaved(); save(); tick(); goSec("fin");
+}
+function upsertSaved(){
+  if(!started()&&!Object.keys(S.a).length&&!Object.keys(S.n).length) return;
+  S.sid=S.sid||("e"+Date.now());
+  const rec={id:S.sid,profile:S.profile,fiche:S.fiche[ficheKey()]||{},date:new Date(S.recAt||Date.now()).toLocaleDateString("fr-FR"),a:S.a,o:S.o,n:S.n,d:S.d,g:S.g,calc:S.calc,tr:S.tr,marks:S.marks};
+  S.saved=S.saved||[]; const i=S.saved.findIndex(x=>x.id===S.sid); const c=JSON.parse(JSON.stringify(rec));
+  if(i>=0) S.saved[i]=c; else S.saved.unshift(c); save();
+}
 function chooseHTML(){
   const n=(S.saved||[]).length;
   return `<div class="choose"><h1>Qui interroges-tu ?</h1><p class="lead">Choisis le profil : le guide s'adapte.</p>
   <div class="pfs">${PROFILES.map(p=>`<button class="pfc" data-act="pf" data-id="${p.id}"><em>${p.dur} min</em><b>${esc(p.name)}</b><span>${esc(p.desc)}</span></button>`).join("")}</div>
-  <p class="under">${n?`<a href="#" data-act="open" data-p="bilan">${n} entretien${n>1?"s":""} enregistré${n>1?"s":""}</a> · `:""}<a href="#" data-act="open" data-p="rules">Les règles d'entretien</a> · <a href="#" data-act="open" data-p="link">Messages LinkedIn</a></p></div>`;
+  <p class="under">${n?`<a href="#" data-act="open" data-p="bilan">Mes entretiens (${n})</a> · `:""}<a href="#" data-act="open" data-p="rules">Les règles d'entretien</a> · <a href="#" data-act="open" data-p="link">Messages LinkedIn</a></p></div>`;
 }
 function renderSide(){}
 function progress(){ const it=allItems(); const d=it.filter(i=>S.d[i]).length; document.getElementById("pbar").style.width=(it.length?d/it.length*100:0)+"%"; }
@@ -1820,9 +1833,10 @@ function finHTML(){
   const it=allItems(), pos=it.filter(i=>S.d[i]===true).length, ins=decInsights(), lit=Object.values(ins).filter(x=>x.length).length;
   const ms=S.acc+(S.t0?Date.now()-S.t0:0);
   let h=`<div class="stats"><div class="stat"><b>${pos}/${it.length}</b><span>questions posées</span></div><div class="stat"><b>${Math.round(ms/60000)} min</b><span>de durée</span></div>${P().officine?`<div class="stat"><b>${lit}/7</b><span>décisions éclairées</span></div>`:""}<div class="stat"><b>${(S.tr||[]).length||"—"}</b><span>passages transcrits</span></div></div>`;
-  if(REC.state==="live"||REC.state==="paused") h+=`<div class="box y"><b>L'enregistrement tourne encore.</b> <button class="btn" style="margin-left:8px;padding:8px 14px" data-act="recstop">■ Terminer et transcrire</button></div>`;
+  if(!S.ended) h+=`<div class="box y"><b>L'entretien n'est pas encore terminé.</b> <button class="btn" style="margin-left:8px;padding:8px 14px" data-act="end">■ Terminer l'entretien</button></div>`;
+  else h+=`<p style="font-size:13.5px;color:var(--mute);margin:-4px 0 12px">✓ Entretien sauvegardé automatiquement dans « Mes entretiens » (sur ce navigateur seulement : pour le partager, copie le résumé).</p>`;
   if(REC.state==="transcribing") h+=`<div class="box"><b>${esc(REC.msg)}</b><div class="pbar"><i style="width:${REC.pct}%"></i></div><span style="font-size:13px;color:var(--mute)">Tu peux compléter tes notes pendant ce temps.</span></div>`;
-  h+=`<div class="box"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="copy" data-act="copysum">Copier le résumé</button>${(S.tr||[]).length?`<button class="copy" style="background:var(--teal)" data-act="copyclaude">Copier pour Claude (synthèse)</button>`:""}<button class="copy" style="background:var(--ink)" data-act="savei">Enregistrer dans le bilan</button><button class="copy" style="background:var(--soft);color:var(--ink)" data-act="reset">Nouvel entretien</button></div></div>`;
+  h+=`<div class="box"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="copy" data-act="copysum">Copier le résumé</button>${(S.tr||[]).length?`<button class="copy" style="background:var(--teal)" data-act="copyclaude">Copier pour Claude (synthèse)</button>`:""}<button class="copy" style="background:var(--soft);color:var(--ink)" data-act="reset">Nouvel entretien</button></div></div>`;
   if(P().officine){ const L=C.decisions.filter(d=>ins[d.id].length);
     h+=`<div class="box"><h3>Ce que cet entretien éclaire</h3>${L.length?`<div class="declist">${L.map(d=>`<div class="dec"><div class="dh">${chipD(d.id)}<span>${esc(d.text)}</span></div><ul>${ins[d.id].map(([q,t])=>`<li><b>${esc(q)}</b>${esc(t)}</li>`).join("")}</ul></div>`).join("")}</div>`:`<p style="color:var(--mute);margin:0">Rien encore : clique les réponses pendant l'appel.</p>`}</div>`; }
   h+=`<details class="box"><summary style="cursor:pointer;font-weight:600">Voir le résumé complet</summary><pre class="sum" id="sumtxt" style="margin-top:10px">${esc(resume())}</pre></details>`;
@@ -1886,7 +1900,7 @@ function rerenderCard(q){ const el=document.getElementById("c-"+q); if(!el) retu
 
 /* ---------- tiroirs ---------- */
 function openP(p){
-  const t={rec:"Enregistrement et transcription",rules:"Règles et contacts",bilan:"Bilan des entretiens",link:"Messages LinkedIn"}[p];
+  const t={rec:"Enregistrement et transcription",rules:"Règles et contacts",bilan:"Mes entretiens",link:"Messages LinkedIn"}[p];
   document.getElementById("dtitle").textContent=t; document.getElementById("dbody").innerHTML=drawerHTML(p);
   document.getElementById("drawer").classList.add("on"); document.getElementById("shade").classList.add("on"); S._open=p;
 }
@@ -1897,7 +1911,7 @@ function drawerHTML(p){
   if(p==="link") return `<p style="font-size:14px"><b>${esc(C.linkedin.intro.label)}</b> ${esc(C.linkedin.intro.text)}</p>`+C.linkedin.versions.map((v,i)=>`<h4>${esc(v.title)}</h4><div class="msg" id="lk${i}">${esc(v.lines.join("\n\n"))}</div><button class="copy" data-act="copy" data-t="lk${i}">Copier</button>`).join("")+`<h4>Relance à J+7</h4><div class="msg" id="lkr">${esc(C.linkedin.relance.text.replace(/^« | »$/g,""))}</div><button class="copy" data-act="copy" data-t="lkr">Copier</button>`;
   if(p==="bilan"){ const L=S.saved||[]; const cnt={}; L.forEach(x=>cnt[x.profile]=(cnt[x.profile]||0)+1);
     return `<div class="stats">${PROFILES.filter(p=>cnt[p.id]).map(p=>`<div class="stat"><b>${cnt[p.id]}</b><span>${esc(p.name)}</span></div>`).join("")||`<div class="stat"><b>0</b><span>entretien enregistré</span></div>`}</div>
-    <div class="rule"><b>Objectif première vague</b><br>${esc(C.rules[0].text)}</div><h4>Entretiens enregistrés (${L.length})</h4><div class="lst">${L.length?L.map((x,i)=>`<div><span><b>${esc(Object.values(x.fiche||{}).filter(Boolean).slice(0,2).join(" · ")||"Sans nom")}</b> · ${esc(PROFILES.find(p=>p.id===x.profile)?.name)} · ${esc(x.date)}</span><button class="del" data-act="cp" data-i="${i}">copier</button><button class="del" data-act="rm" data-i="${i}">suppr.</button></div>`).join(""):"<p style='color:var(--mute)'>Aucun pour l'instant. Enregistre un entretien depuis « Fin et résumé ».</p>"}</div><p style="font-size:12px;color:var(--mute);margin-top:14px">Enregistré seulement dans ce navigateur. Pour partager, copie le résumé dans le dossier INTERVIEWS.</p>`; }
+    <div class="rule"><b>Objectif première vague</b><br>${esc(C.rules[0].text)}</div><h4>Entretiens sauvegardés sur ce navigateur (${L.length})</h4><div class="lst">${L.length?L.map((x,i)=>`<div><span><b>${esc(Object.values(x.fiche||{}).filter(Boolean).slice(0,2).join(" · ")||"Sans nom")}</b> · ${esc(PROFILES.find(p=>p.id===x.profile)?.name)} · ${esc(x.date)}</span><button class="del" data-act="cp" data-i="${i}">copier</button><button class="del" data-act="rm" data-i="${i}">suppr.</button></div>`).join(""):"<p style='color:var(--mute)'>Aucun pour l'instant. Un entretien s'ajoute ici tout seul quand tu cliques sur « Terminer ».</p>"}</div><p style="font-size:12px;color:var(--mute);margin-top:14px">Enregistré seulement dans ce navigateur. Pour partager, copie le résumé dans le dossier INTERVIEWS.</p>`; }
 }
 
 /* ---------- enregistrement (moteur Dicda'Tri) ---------- */
@@ -2008,7 +2022,7 @@ async function transcribe(){
   REC.msg="Démarrage du moteur…"; drawRec();
   REC.worker.postMessage({type:"run",audio,segments:segs,model:REC.model,device:REC.device,language:"french"},[audio.buffer]);
 }
-function transDone(){ REC.state="done"; REC.pct=100; REC.msg=`Transcription terminée : ${(S.tr||[]).length} passages rangés sous les questions.`; save(); recUI(); renderSec(); drawRec(); }
+function transDone(){ REC.state="done"; REC.pct=100; REC.msg=`Transcription terminée : ${(S.tr||[]).length} passages rangés sous les questions.`; if(S.ended) upsertSaved(); save(); recUI(); renderSec(); drawRec(); }
 function transFail(t){ REC.state="done"; REC.err=t; save(); recUI(); drawRec(); }
 // Chaque passage va à la question ouverte à ce moment-là (Whisper découpe par morceaux de ~20 s)
 function qAt(t){ let q="_open"; for(const m of S.marks){ if(m.t<=t+5) q=m.q; else break; } return q; }
@@ -2069,7 +2083,8 @@ function tick(){ const ms=S.acc+(S.t0?Date.now()-S.t0:0); const m=Math.floor(ms/
   el.classList.toggle("over",m>=P().dur);
   document.getElementById("livebox").style.display=S.chosen&&started()?"":"none";
   const running=REC.state==="live"||(REC.state!=="paused"&&!!S.t0); const tb=document.getElementById("tbtn"); tb.textContent=running?"❚❚":"▶"; tb.title=running?"Pause":"Reprendre";
-  document.getElementById("recbtn").style.display=REC.state==="idle"?"none":""; }
+  document.getElementById("recbtn").style.display=REC.state==="idle"?"none":"";
+  document.getElementById("endbtn").style.display=S.ended?"none":""; tb.style.display=S.ended?"none":""; }
 setInterval(tick,1000);
 
 /* ---------- événements ---------- */
@@ -2102,8 +2117,8 @@ document.addEventListener("click",e=>{
   if(a==="recstop"){ stopRec(); return; }
   if(a==="recdl"){ dlAudio(); return; }
   if(a==="rectr"){ transcribe(); return; }
-  if(a==="savei"){ const rec={profile:S.profile,fiche:S.fiche[ficheKey()]||{},date:new Date().toLocaleDateString("fr-FR"),a:S.a,o:S.o,n:S.n,d:S.d,g:S.g,calc:S.calc,tr:S.tr,marks:S.marks}; S.saved=S.saved||[]; S.saved.unshift(JSON.parse(JSON.stringify(rec))); save(); b.textContent="Enregistré ✓"; return; }
-  if(a==="reset"){ if(!armed(b)) return; const keep=S; S=fresh(keep); S.profile=keep.profile; S.chosen=false; save(); render(); scrollTo(0,0); return; }
+  if(a==="end"){ endInterview(); return; }
+  if(a==="reset"){ if(!armed(b)) return; if(started()) upsertSaved(); const keep=S; S=fresh(keep); S.profile=keep.profile; S.chosen=false; save(); render(); scrollTo(0,0); return; }
   if(a==="rm"){ if(!armed(b)) return; S.saved.splice(+b.dataset.i,1); save(); openP("bilan"); return; }
   if(a==="cp"){ copyTxt(resume(S.saved[+b.dataset.i]),b); return; }
 });
