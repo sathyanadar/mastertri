@@ -98,6 +98,7 @@
   .seg button[aria-pressed="true"] { color: var(--ink); }
   .seg button:disabled { cursor: not-allowed; opacity: .5; }
   .seg button svg { width: 18px; height: 18px; flex: none; }
+  @media (max-width: 520px) { .seg button { padding: 10px 2px; font-size: 13.5px; gap: 0; } .seg button svg { display: none; } }
   .seg .pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; border-radius: 12px; background: var(--card); box-shadow: 0 1px 3px rgba(30,43,36,.12);
                transition: left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1); }
   .seg.small button { padding: 7px 8px; font-size: .86rem; }
@@ -269,6 +270,9 @@
       <button data-mode="visio" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5 21 7.5v9l-5.5-3"/></svg>
         <span>Visio</span></button>
+      <button data-mode="interne" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M10 8.5v3l2.5-1.5z" fill="currentColor"/></svg>
+        <span>Interne</span></button>
       <button data-mode="file" aria-pressed="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         <span>Importer</span></button>
@@ -512,16 +516,21 @@ self.onmessage = async (e) => {
       ? "Posez le téléphone au milieu de la table, écran allumé. Ne changez pas d'appli pendant l'enregistrement : le téléphone pourrait couper le micro."
       : "Posez l'ordinateur au milieu de la table et laissez cette page ouverte pendant toute la réunion.",
     visio: "Ouvrez la visio dans un onglet Chrome. Au démarrage, choisissez cet onglet et cochez « Partager l'audio de l'onglet ». Mettez un casque, sinon les voix seront captées en double.",
+    interne: "Pour un replay, une vidéo ou un webinaire qui joue sur cet ordinateur : seul le son de la vidéo est enregistré, pas le micro. Lancez la vidéo dans un onglet Chrome. Au démarrage, choisissez cet onglet et cochez « Partager l'audio de l'onglet ». Si vous avez le fichier vidéo, « Importer » est plus rapide.",
     file: "Mémo vocal du téléphone, enregistrement Teams ou Zoom… Le fichier reste sur cet appareil.",
   };
   function setMode(m) {
     mode = m;
     $('recPanel').classList.toggle('hidden', m === 'file');
     $('filePanel').classList.toggle('hidden', m !== 'file');
+    $('consentWrap').classList.toggle('hidden', m === 'interne');
     let h = hints[m];
+    if (m === 'interne' && (isMobile || !navigator.mediaDevices?.getDisplayMedia)) h = "L'enregistrement du son de l'ordinateur ne fonctionne que sur ordinateur, dans Chrome ou Edge.";
     if (m === 'visio' && (isMobile || !navigator.mediaDevices?.getDisplayMedia)) h = "La capture d'une visio ne fonctionne que sur ordinateur, dans Chrome ou Edge. Sur téléphone, utilisez « Présentiel » avec le haut-parleur.";
     $('modeHint').textContent = h;
   }
+  // Sur téléphone, le son interne ne peut pas être capté : on retire l'onglet
+  if (isMobile) { const ib = document.querySelector('#modeSeg button[data-mode="interne"]'); if (ib) ib.remove(); }
   bindSeg('modeSeg', (b) => { if (recorder) { toast("Arrêtez d'abord l'enregistrement."); return false; } setMode(b.dataset.mode); });
   bindSeg('langSeg', (b) => { lang = b.dataset.v; });
   bindSeg('qualSeg', (b) => { model = b.dataset.v; });
@@ -606,7 +615,7 @@ self.onmessage = async (e) => {
   function recError(text) { $('recLabel').textContent = text; toast(text); }
 
   async function startRecording() {
-    if (!$('consent').checked) {
+    if (mode !== 'interne' && !$('consent').checked) {
       $('consentWrap').classList.remove('shake'); void $('consentWrap').offsetWidth; $('consentWrap').classList.add('shake');
       toast("Confirmez d'abord que les participants sont prévenus.");
       return;
@@ -616,18 +625,20 @@ self.onmessage = async (e) => {
     try {
       recStreams = [];
       let display = null;
-      if (mode === 'visio') {
-        display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      if (mode === 'visio' || mode === 'interne') {
+        if (!navigator.mediaDevices?.getDisplayMedia) { recError("Ce navigateur ne permet pas de capter le son de l'ordinateur. Utilisez Chrome ou Edge sur ordinateur."); return; }
+        display = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true, systemAudio: 'include', selfBrowserSurface: 'exclude' });
         recStreams.push(display);
         if (!display.getAudioTracks().length) { stopStreams(); recError("Aucun son partagé. Recommencez en cochant « Partager l'audio de l'onglet »."); return; }
       }
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      recStreams.push(mic);
+      // « Interne » : uniquement le son de l'ordinateur, sans micro
+      const mic = mode === 'interne' ? null : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      if (mic) recStreams.push(mic);
       recCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try { await recCtx.resume(); } catch (e) {}
       const dest = recCtx.createMediaStreamDestination();
       const analyser = recCtx.createAnalyser(); analyser.fftSize = 1024;
-      const micSrc = recCtx.createMediaStreamSource(mic);
-      micSrc.connect(dest); micSrc.connect(analyser);
+      if (mic) { const micSrc = recCtx.createMediaStreamSource(mic); micSrc.connect(dest); micSrc.connect(analyser); }
       if (display) {
         const tabSrc = recCtx.createMediaStreamSource(new MediaStream(display.getAudioTracks()));
         tabSrc.connect(dest); tabSrc.connect(analyser);
@@ -661,7 +672,7 @@ self.onmessage = async (e) => {
     } catch (err) {
       stopStreams(); recorder = null; setRecUI('idle');
       const n = err && err.name;
-      recError(n === 'NotAllowedError' ? "Accès refusé : autorisez le micro (et le partage d'écran pour une visio) dans le navigateur."
+      recError(n === 'NotAllowedError' ? (mode === 'interne' ? "Partage annulé ou refusé : relancez et choisissez l'onglet de la vidéo." : "Accès refusé : autorisez le micro (et le partage d'écran pour une visio) dans le navigateur.")
         : n === 'NotFoundError' ? 'Aucun micro détecté.' : 'Impossible de démarrer : ' + ((err && err.message) || err));
     }
   }
