@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master'Tri · les outils Médi'Tri</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%231d7f46'/%3E%3Cpath d='M18 44V20l14 14 14-14v24' fill='none' stroke='%23fffdf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f1e6;--panel:#fffdf8;--ink:#1d1b16;--mute:#6b6559;--line:#e3dac8;--green:#1d7f46;--green-bg:#e5f4e4;--soft:#f3ede1}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Poppins,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background-image:radial-gradient(800px 420px at 105% -10%,#e5f4e4 0%,transparent 60%),radial-gradient(700px 380px at -10% 110%,#f9eeda 0%,transparent 60%)}
+.wrap{max-width:980px;margin:0 auto;padding:48px 22px 60px}
+header{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.logo{width:56px;height:56px;border-radius:18px;background:var(--green);display:grid;place-items:center;flex:none;box-shadow:0 8px 24px -10px rgba(29,127,70,.6)}
+h1{margin:0;font-size:34px;line-height:1.1;letter-spacing:-.5px}
+h1 span{color:var(--green)}
+.sub{color:var(--mute);margin:2px 0 0}
+.hello{margin:26px 0 22px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tool{position:relative;display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;text-decoration:none;color:inherit;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px -16px rgba(29,27,22,.25);transition:transform .18s,box-shadow .18s}
+.tool:hover{transform:translateY(-3px);box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 36px -16px rgba(29,27,22,.3)}
+.tool:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:var(--c-bg)}
+.tool h2{margin:0;font-size:22px}
+.tool .what{font-size:13px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.6px;margin-top:-6px}
+.tool p{margin:0;color:var(--mute);font-size:14.5px}
+.tool .go{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:6px}
+.tool .go b{color:var(--c);font-weight:600}
+.badge{font-size:12.5px;background:var(--c-bg);color:var(--c);padding:3px 10px;border-radius:999px;font-weight:600}
+.soon{border-style:dashed;background:transparent;box-shadow:none;cursor:default}
+.soon:hover{transform:none;box-shadow:none}
+.soon .ic{background:var(--soft);filter:grayscale(1);opacity:.7}
+footer{margin-top:34px;font-size:13.5px;color:var(--mute);display:flex;gap:8px;align-items:center}
+footer svg{flex:none}
+@media (max-width:560px){.wrap{padding:30px 16px 40px}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 64 64"><path d="M14 48V16l18 18 18-18v32" fill="none" stroke="#fffdf8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div><h1>Master<span>'</span>Tri</h1><p class="sub">Les outils de l'équipe Médi'Tri, au même endroit.</p></div>
+  </header>
+  <p class="hello" id="hello">Choisis un outil pour commencer.</p>
+  <div class="grid" id="grid"></div>
+  <footer><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Tout se passe dans ton navigateur : l'audio, les notes et les transcriptions restent sur cet appareil.</footer>
+</div>
+<script>
+// Pour ajouter un outil : une ligne de plus dans cette liste.
+const TOOLS = [
+  { name: "Dicta'Tri", what: "Dictaphone et tri", icon: "🎙", href: "dictatri/", c: "#3F6B57", bg: "#DDE9E0",
+    desc: "Enregistre une réunion, récupère la transcription et prépare le compte rendu avec Claude.", badge: dictaBadge },
+  { name: "Entretien", what: "Guide d'entretien terrain", icon: "🗂", href: "entretien/", c: "#1d7f46", bg: "#e5f4e4",
+    desc: "Mène un entretien pas à pas : fiche, questions, relances, enregistrement et transcription rangée sous chaque question.", badge: entretienBadge },
+  { name: "Prochain outil", what: "Bientôt", icon: "✦", soon: true, c: "#6b6559", bg: "#f3ede1",
+    desc: "Les prochains outils de l'équipe viendront s'ajouter ici." }
+];
+function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function dictaBadge(){ const t=get("dicdatri.transcript"); return t&&t.trim()?"Une transcription en cours":""; }
+function entretienBadge(){ try{ const s=JSON.parse(get("meditri-entretien-v6")||"null"); const n=s&&s.saved?s.saved.length:0; return n?`${n} entretien${n>1?"s":""} au bilan`:""; }catch(e){ return ""; } }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.getElementById("grid").innerHTML = TOOLS.map(t => {
+  const b = t.badge ? t.badge() : "";
+  const inner = `<div class="ic">${t.icon}</div><h2>${esc(t.name)}</h2><div class="what">${esc(t.what)}</div><p>${esc(t.desc)}</p>
+    <div class="go">${t.soon ? "" : `<b>Ouvrir →</b>`}${b ? `<span class="badge">${esc(b)}</span>` : ""}</div>`;
+  const st = `style="--c:${t.c};--c-bg:${t.bg}"`;
+  return t.soon ? `<div class="tool soon" ${st}>${inner}</div>` : `<a class="tool" ${st} href="${t.href}">${inner}</a>`;
+}).join("");
+const h = new Date().getHours();
+document.getElementById("hello").textContent = (h < 18 ? "Bonjour" : "Bonsoir") + " ! Choisis un outil pour commencer.";
+</script>
+</body>
+</html>
